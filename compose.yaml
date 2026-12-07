@@ -1,0 +1,58 @@
+
+# Configuración de los servicios de DocuGestión
+
+services:
+
+  # Servicio API desarrollado en Python Flask
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: development
+    expose:
+      - "5000"
+    networks:
+      - docugestion-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Servicio frontend desarrollado con Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - docugestion-network
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - --spider
+        - http://localhost/
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+# Red que permite la comunicación interna
+# entre el frontend y la API
+networks:
+  docugestion-network:
+    driver: bridge
