@@ -8,13 +8,19 @@ services:
     build:
       context: ./api
       dockerfile: Dockerfile
-    environment:
-      APP_ENV: development
+
+    # Variables de entorno locales
+    env_file:
+      - .env
+
     expose:
       - "5000"
+
     networks:
       - docugestion-network
+
     restart: unless-stopped
+
     healthcheck:
       test:
         - CMD
@@ -31,14 +37,19 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+
     ports:
       - "8080:80"
+
     depends_on:
       api:
         condition: service_healthy
+
     networks:
       - docugestion-network
+
     restart: unless-stopped
+
     healthcheck:
       test:
         - CMD
@@ -51,8 +62,7 @@ services:
       retries: 3
       start_period: 10s
 
-# Red que permite la comunicación interna
-# entre el frontend y la API
+# Red interna para comunicar los servicios
 networks:
   docugestion-network:
     driver: bridge
