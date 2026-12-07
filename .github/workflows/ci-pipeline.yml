@@ -1,4 +1,5 @@
 
+
 name: CI Pipeline - DocuGestion
 
 on:
@@ -30,6 +31,9 @@ jobs:
       - name: Ejecutar pruebas automaticas
         run: python -m pytest api/tests -v
 
+      - name: Crear archivo de entorno para CI
+        run: cp .env.example .env
+
       - name: Validar configuracion Docker Compose
         run: docker compose config -q
 
@@ -52,3 +56,4 @@ jobs:
       - name: Detener servicios
         if: always()
         run: docker compose down
+
